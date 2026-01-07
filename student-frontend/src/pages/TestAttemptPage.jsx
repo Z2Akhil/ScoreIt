@@ -286,10 +286,10 @@ const TestAttemptPage = () => {
               </h3>
 
               {/* Question Image */}
-              {(currentQuestion.imageUrl || currentQuestion.image) && (
+              {(currentQuestion.questionImage || currentQuestion.questionImageUrl || currentQuestion.imageUrl || currentQuestion.image) && (
                 <div className="mb-8 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
                   <img
-                    src={currentQuestion.imageUrl || currentQuestion.image}
+                    src={currentQuestion.questionImage || currentQuestion.questionImageUrl || currentQuestion.imageUrl || currentQuestion.image}
                     alt="Question illustration"
                     className="w-full h-auto max-h-96 object-contain"
                     onError={(e) => { e.target.style.display = 'none'; }}

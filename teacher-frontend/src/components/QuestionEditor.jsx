@@ -16,10 +16,16 @@ const QuestionEditor = ({ question, onSave, onCancel }) => {
         options: ['', '', '', ''],
         correctAnswer: 0,
         marks: 4,
-        image: null
+        questionImage: null,
+        solutionImage: null,
+        explanation: ''
     });
 
+    const [questionImageUrl, setQuestionImageUrl] = useState('');
+    const [solutionImageUrl, setSolutionImageUrl] = useState('');
+
     const fileInputRef = useRef(null);
+    const solutionFileInputRef = useRef(null);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -51,9 +57,34 @@ const QuestionEditor = ({ question, onSave, onCancel }) => {
         if (file) {
             const reader = new FileReader();
             reader.onloadend = () => {
-                setFormData({ ...formData, image: reader.result });
+                setFormData({ ...formData, questionImage: reader.result });
+                setQuestionImageUrl(''); // Clear URL if file is uploaded
             };
             reader.readAsDataURL(file);
+        }
+    };
+
+    const handleQuestionUrlBlur = () => {
+        if (questionImageUrl.trim()) {
+            setFormData({ ...formData, questionImage: questionImageUrl.trim() });
+        }
+    };
+
+    const handleSolutionImageUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setFormData({ ...formData, solutionImage: reader.result });
+                setSolutionImageUrl(''); // Clear URL if file is uploaded
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleSolutionUrlBlur = () => {
+        if (solutionImageUrl.trim()) {
+            setFormData({ ...formData, solutionImage: solutionImageUrl.trim() });
         }
     };
 
@@ -136,23 +167,36 @@ const QuestionEditor = ({ question, onSave, onCancel }) => {
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-3 block">
                             Image (Optional)
                         </label>
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            onChange={handleImageUpload}
-                            accept="image/*"
-                            className="hidden"
-                        />
-                        {formData.image ? (
-                            <div className="relative group">
+                        <div className="flex flex-col gap-4">
+                            <input
+                                type="text"
+                                value={questionImageUrl}
+                                onChange={(e) => setQuestionImageUrl(e.target.value)}
+                                onBlur={handleQuestionUrlBlur}
+                                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-600 focus:bg-white font-medium transition-all text-sm"
+                                placeholder="Or paste Image URL here..."
+                            />
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                onChange={handleImageUpload}
+                                accept="image/*"
+                                className="hidden"
+                            />
+                        </div>
+                        {formData.questionImage ? (
+                            <div className="relative group mt-4">
                                 <img
-                                    src={formData.image}
+                                    src={formData.questionImage}
                                     alt="Question"
                                     className="w-full max-h-64 object-contain rounded-2xl border-2 border-slate-200 bg-slate-50"
                                 />
                                 <button
                                     type="button"
-                                    onClick={() => setFormData({ ...formData, image: null })}
+                                    onClick={() => {
+                                        setFormData({ ...formData, questionImage: null });
+                                        setQuestionImageUrl('');
+                                    }}
                                     className="absolute top-4 right-4 w-10 h-10 bg-rose-500 text-white rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
                                 >
                                     <Trash2 size={18} />
@@ -228,24 +272,79 @@ const QuestionEditor = ({ question, onSave, onCancel }) => {
                         </div>
                     )}
 
-                    {/* Numeric Answer */}
-                    {formData.type === 'numeric' && (
-                        <div>
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-3 block">
-                                Correct Answer
-                            </label>
+                    {/* Explanation */}
+                    <div>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-3 block">
+                            Explanation / Solution Text (Optional)
+                        </label>
+                        <textarea
+                            name="explanation"
+                            value={formData.explanation}
+                            onChange={handleChange}
+                            rows={3}
+                            className="w-full px-5 py-4 bg-slate-50 border-2 border-slate-200 rounded-2xl outline-none focus:border-indigo-600 focus:bg-white font-medium resize-none transition-all"
+                            placeholder="Explain the solution..."
+                        />
+                    </div>
+
+                    {/* Solution Image Upload */}
+                    <div>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-3 block">
+                            Solution Image (Optional)
+                        </label>
+                        <div className="flex flex-col gap-4">
                             <input
-                                type="number"
-                                step="any"
-                                name="correctAnswer"
-                                value={formData.correctAnswer}
-                                onChange={handleChange}
-                                className="w-full px-5 py-4 bg-slate-50 border-2 border-slate-200 rounded-2xl outline-none focus:border-indigo-600 focus:bg-white font-bold text-2xl text-center transition-all"
-                                placeholder="0.00"
-                                required
+                                type="text"
+                                value={solutionImageUrl}
+                                onChange={(e) => setSolutionImageUrl(e.target.value)}
+                                onBlur={handleSolutionUrlBlur}
+                                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-600 focus:bg-white font-medium transition-all text-sm"
+                                placeholder="Or paste Solution Image URL here..."
+                            />
+                            <input
+                                type="file"
+                                ref={solutionFileInputRef}
+                                onChange={handleSolutionImageUpload}
+                                accept="image/*"
+                                className="hidden"
                             />
                         </div>
-                    )}
+                        {formData.solutionImage ? (
+                            <div className="relative group mt-4">
+                                <img
+                                    src={formData.solutionImage}
+                                    alt="Solution"
+                                    className="w-full max-h-64 object-contain rounded-2xl border-2 border-slate-200 bg-slate-50"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setFormData({ ...formData, solutionImage: null });
+                                        setSolutionImageUrl('');
+                                    }}
+                                    className="absolute top-4 right-4 w-10 h-10 bg-rose-500 text-white rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                                >
+                                    <Trash2 size={18} />
+                                </button>
+                            </div>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => solutionFileInputRef.current?.click()}
+                                className="w-full p-8 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl hover:bg-slate-100 hover:border-indigo-400 transition-all group"
+                            >
+                                <div className="flex flex-col items-center gap-3">
+                                    <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center group-hover:bg-indigo-50 transition-colors">
+                                        <ImageIcon className="text-slate-400 group-hover:text-indigo-600" size={24} />
+                                    </div>
+                                    <div>
+                                        <p className="font-bold text-slate-600 group-hover:text-indigo-600 mb-1">Upload Solution Image</p>
+                                        <p className="text-xs text-slate-400">PNG, JPG up to 5MB</p>
+                                    </div>
+                                </div>
+                            </button>
+                        )}
+                    </div>
 
                     {/* Marks */}
                     <div>

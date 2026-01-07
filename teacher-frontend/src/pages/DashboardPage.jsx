@@ -15,7 +15,8 @@ import {
     LogOut,
     Trash2,
     Loader2,
-    Upload
+    Upload,
+    LayoutGrid
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -133,6 +134,20 @@ const DashboardPage = () => {
                             </h3>
                             <p className="text-slate-500 text-lg font-medium">
                                 Extract questions and diagrams from PYQ PDFs via AI
+                            </p>
+                        </div>
+                    </Link>
+
+                    <Link to="/bulk-upload" className="card-premium group text-left p-10 border-slate-200 shadow-xl hover:-translate-y-2">
+                        <div className="flex flex-col h-full">
+                            <div className="w-16 h-16 bg-indigo-50 rounded-3xl flex items-center justify-center mb-8 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-500">
+                                <LayoutGrid size={32} className="text-indigo-600 group-hover:text-white transition-colors" />
+                            </div>
+                            <h3 className="text-3xl font-black text-slate-900 mb-4 flex items-center gap-3">
+                                Bulk Upload <ArrowRight className="text-slate-400 group-hover:translate-x-2 transition-transform" />
+                            </h3>
+                            <p className="text-slate-500 text-lg font-medium">
+                                Upload JSON and review questions before saving
                             </p>
                         </div>
                     </Link>

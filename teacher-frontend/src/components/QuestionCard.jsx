@@ -57,10 +57,10 @@ const QuestionCard = ({ question, index, onEdit, onDelete }) => {
                         <MathText text={question.questionText} />
                     </h4>
 
-                    {question.image && (
+                    {question.questionImage && (
                         <div className="mb-4 relative group/img">
                             <img
-                                src={question.image}
+                                src={question.questionImage}
                                 alt="Question"
                                 className="w-full max-h-48 object-contain rounded-xl border border-slate-200 bg-slate-50"
                             />
@@ -105,6 +105,16 @@ const QuestionCard = ({ question, index, onEdit, onDelete }) => {
                         <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
                             <p className="text-xs font-bold text-emerald-700 uppercase tracking-widest mb-1">Correct Answer</p>
                             <p className="text-xl font-black text-slate-900">{question.correctAnswer}</p>
+                        </div>
+                    )}
+
+                    {(question.explanation || question.solutionImage) && (
+                        <div className="mt-6 p-4 bg-indigo-50/50 rounded-xl border border-indigo-100">
+                            <p className="text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-2">Solution Explanation</p>
+                            {question.explanation && <MathText text={question.explanation} className="text-slate-600 text-sm leading-relaxed" />}
+                            {question.solutionImage && (
+                                <img src={question.solutionImage} alt="Solution" className="w-full max-h-48 object-contain rounded-xl mt-3" />
+                            )}
                         </div>
                     )}
                 </div>

@@ -77,7 +77,7 @@ const samplePYQs = [
     // JEE Chemistry - Organic (Image based example)
     {
         questionText: "Identify the major product formed in the following reaction:",
-        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Friedel-Crafts-Benzene-Alkylation-Mechanism.png/640px-Friedel-Crafts-Benzene-Alkylation-Mechanism.png", // Placeholder for mechanism reaction
+        questionImageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Friedel-Crafts-Benzene-Alkylation-Mechanism.png/640px-Friedel-Crafts-Benzene-Alkylation-Mechanism.png", // Placeholder for mechanism reaction
         questionType: "mcq_single",
         options: [
             { text: "Toluene", isCorrect: false },

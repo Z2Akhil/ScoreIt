@@ -246,10 +246,10 @@ const PracticeAttemptPage = () => {
                 <MathText text={currentQuestion.questionText} />
               </h3>
 
-              {currentQuestion.imageUrl && (
+              {(currentQuestion.questionImage || currentQuestion.questionImageUrl || currentQuestion.imageUrl || currentQuestion.image) && (
                 <div className="mb-8 rounded-2xl overflow-hidden border border-slate-200">
                   <img
-                    src={currentQuestion.imageUrl}
+                    src={currentQuestion.questionImage || currentQuestion.questionImageUrl || currentQuestion.imageUrl || currentQuestion.image}
                     alt="Question"
                     className="w-full h-auto max-h-96 object-contain bg-slate-50"
                   />
@@ -349,7 +349,7 @@ const PracticeAttemptPage = () => {
                 )}
               </div>
 
-              {showSolutions && currentQuestion.explanation && (
+              {showSolutions && (currentQuestion.explanation || currentQuestion.solutionImage || currentQuestion.solutionImageUrl) && (
                 <div className="mt-12 p-8 bg-indigo-50/50 rounded-[2.5rem] border border-indigo-100/50 animate-in fade-in duration-500">
                   <h4 className="flex items-center gap-2 font-black text-indigo-900 mb-4">
                     <Sparkles size={18} fill="currentColor" /> Detailed Explanation
@@ -357,6 +357,13 @@ const PracticeAttemptPage = () => {
                   <div className="text-indigo-800 font-medium leading-relaxed">
                     <MathText text={currentQuestion.explanation} />
                   </div>
+                  {currentQuestion.solutionImage || currentQuestion.solutionImageUrl ? (
+                    <img
+                      src={currentQuestion.solutionImage || currentQuestion.solutionImageUrl}
+                      alt="Solution"
+                      className="w-full max-h-64 object-contain rounded-2xl mt-4 border border-indigo-100 bg-white"
+                    />
+                  ) : null}
                 </div>
               )}
             </div>

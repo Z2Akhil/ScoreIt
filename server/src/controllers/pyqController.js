@@ -86,3 +86,14 @@ export const deletePYQ = async (req, res) => {
     }
 };
 
+// @desc    Bulk create PYQs
+// @route   POST /api/pyqs/bulk
+// @access  Private (Teacher/Admin)
+export const bulkCreatePYQs = async (req, res) => {
+    try {
+        const pyqs = await PYQ.insertMany(req.body);
+        res.status(201).json(pyqs);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};

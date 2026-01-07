@@ -4,7 +4,8 @@ import {
     getPYQById,
     createPYQ,
     updatePYQ,
-    deletePYQ
+    deletePYQ,
+    bulkCreatePYQs
 } from '../controllers/pyqController.js';
 import { protect, teacherOnly } from '../middleware/auth.js';
 
@@ -17,5 +18,6 @@ router.get('/:id', getPYQById);
 router.post('/', protect, teacherOnly, createPYQ);
 router.put('/:id', protect, teacherOnly, updatePYQ);
 router.delete('/:id', protect, teacherOnly, deletePYQ);
+router.post('/bulk', protect, teacherOnly, bulkCreatePYQs);
 
 export default router;

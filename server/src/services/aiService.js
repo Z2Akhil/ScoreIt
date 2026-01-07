@@ -47,7 +47,7 @@ const QuestionSchema = z.object({
     year: z.number().min(2015).max(2024),
     tags: z.array(z.string()).optional().default([]),
     explanation: z.string().optional(),
-    imageUrl: z.string().url().optional()
+    questionImageUrl: z.string().url().optional()
 });
 
 // ============================================================================

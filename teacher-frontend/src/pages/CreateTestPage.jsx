@@ -111,7 +111,7 @@ const CreateTestPage = () => {
         }
 
         setIsGenerating(true);
-            
+
         try {
             // Get chapters from selected subjects
             const chapters = Object.values(testConfig.chapters).flat();
@@ -123,7 +123,7 @@ const CreateTestPage = () => {
                 chapters: chapters.length > 0 ? chapters : testConfig.subjects,
                 examType: testConfig.examType,
                 difficulty: testConfig.difficulty,
-                questionTypes: ['mcq_single', 'mcq_multiple','numeric'],
+                questionTypes: ['mcq_single', 'mcq_multiple', 'numeric'],
                 saveToDatabase: false
             });
 
@@ -138,7 +138,7 @@ const CreateTestPage = () => {
                     correctAnswer: q.correctAnswer,
                     marks: q.marks || 4,
                     negativeMarks: q.negativeMarks || 1,
-                    image: q.imageUrl || null,
+                    questionImage: q.questionImage || q.questionImageUrl || null,
                     explanation: q.explanation || '',
                     difficulty: q.difficulty || testConfig.difficulty,
                     subject: q.subject || testConfig.subjects[0],
@@ -160,7 +160,7 @@ const CreateTestPage = () => {
                 options: ['Option A', 'Option B', 'Option C', 'Option D'],
                 correctAnswer: Math.floor(Math.random() * 4),
                 marks: 4,
-                image: null
+                questionImage: null
             }));
             setQuestions(mockQuestions);
             setStep('questions');
@@ -918,8 +918,8 @@ const TestPreview = ({ testConfig, questions, onClose }) => (
                             </h4>
                             <span className="text-sm font-bold text-indigo-600 ml-4 shrink-0">{q.marks} marks</span>
                         </div>
-                        {q.image && (
-                            <img src={q.image} alt="Question" className="w-full max-h-48 object-contain rounded-xl mb-4" />
+                        {q.questionImage && (
+                            <img src={q.questionImage} alt="Question" className="w-full max-h-48 object-contain rounded-xl mb-4" />
                         )}
                         {q.type.includes('mcq') && (
                             <div className="space-y-2">
@@ -936,6 +936,15 @@ const TestPreview = ({ testConfig, questions, onClose }) => (
                                         </div>
                                     );
                                 })}
+                            </div>
+                        )}
+                        {(q.explanation || q.solutionImage) && (
+                            <div className="mt-6 p-4 bg-indigo-50/50 rounded-xl border border-indigo-100">
+                                <p className="text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-2">Solution Explanation</p>
+                                {q.explanation && <MathText text={q.explanation} className="text-slate-600 text-sm leading-relaxed" />}
+                                {q.solutionImage && (
+                                    <img src={q.solutionImage} alt="Solution" className="w-full max-h-48 object-contain rounded-xl mt-3" />
+                                )}
                             </div>
                         )}
                     </div>

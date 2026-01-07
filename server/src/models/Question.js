@@ -15,8 +15,11 @@ const questionSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    image: {
+    questionImage: {
         type: String // URL or Base64
+    },
+    solutionImage: {
+        type: String // URL or Base64 for solution explanation
     },
     options: [{
         type: String

@@ -64,8 +64,11 @@ const pyqSchema = new mongoose.Schema({
     source: {
         type: String // e.g., "JEE Main 2021"
     },
-    imageUrl: {
+    questionImageUrl: {
         type: String // URL to question image if any
+    },
+    solutionImageUrl: {
+        type: String // URL to solution image if any
     }
 }, {
     timestamps: true

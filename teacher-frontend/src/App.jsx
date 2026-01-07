@@ -5,6 +5,7 @@ import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import CreateTestPage from './pages/CreateTestPage';
 import TestDetailsPage from './pages/TestDetailsPage';
+import BulkUploadPage from './pages/BulkUploadPage';
 import { useAuth } from './context/AuthContext';
 
 
@@ -55,6 +56,14 @@ function App() {
                     }
                 />
 
+                <Route
+                    path="/bulk-upload"
+                    element={
+                        <ProtectedRoute>
+                            <BulkUploadPage />
+                        </ProtectedRoute>
+                    }
+                />
                 <Route path="/" element={<Navigate to="/login" replace />} />
                 <Route path="/*" element={<Navigate to="/login" replace />} />
             </Routes>

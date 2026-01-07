@@ -290,10 +290,10 @@ const PracticeResultPage = () => {
                         <MathText text={question.questionText} />
                       </div>
 
-                      {question.imageUrl && (
+                      {(question.questionImage || question.questionImageUrl || question.imageUrl || question.image) && (
                         <div className="mb-4 rounded-xl overflow-hidden border border-slate-200">
                           <img
-                            src={question.imageUrl}
+                            src={question.questionImage || question.questionImageUrl || question.imageUrl || question.image}
                             alt="Question"
                             className="w-full h-auto max-h-64 object-contain bg-slate-50"
                           />
@@ -348,7 +348,7 @@ const PracticeResultPage = () => {
                       )}
 
                       {/* Explanation */}
-                      {(question.explanation || (typeof question.options?.[0] === 'object' && question.options.some(o => o.explanation))) && (
+                      {(question.explanation || question.solutionImage || question.solutionImageUrl || (typeof question.options?.[0] === 'object' && question.options.some(o => o.explanation))) && (
                         <div className="p-4 bg-indigo-50 rounded-xl border border-indigo-100">
                           <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest mb-2">
                             <Sparkles size={14} className="inline mr-1" />
@@ -357,6 +357,13 @@ const PracticeResultPage = () => {
                           <div className="text-sm text-indigo-900 font-medium leading-relaxed">
                             <MathText text={question.explanation || question.options?.find(o => o.isCorrect)?.explanation || 'Solution explanation not available.'} />
                           </div>
+                          {(question.solutionImage || question.solutionImageUrl) && (
+                            <img
+                              src={question.solutionImage || question.solutionImageUrl}
+                              alt="Solution"
+                              className="w-full max-h-64 object-contain rounded-xl mt-4 border border-indigo-100 bg-white"
+                            />
+                          )}
                         </div>
                       )}
                     </div>
