@@ -105,6 +105,10 @@ const CreateTestPage = () => {
             alert('Please fill in test title, code, and expiry date first');
             return;
         }
+        if (testConfig.hexCode.length !== 6) {
+            alert('Test code must be exactly 6 characters');
+            return;
+        }
         if (testConfig.subjects.length === 0) {
             alert('Please select at least one subject');
             return;
@@ -207,6 +211,11 @@ const CreateTestPage = () => {
         }
 
         try {
+            if (testConfig.hexCode.length !== 6) {
+                alert('Test code must be exactly 6 characters');
+                return;
+            }
+
             setIsPublishing(true);
 
             // Flatten chapters from { physics: [], chemistry: [] } to ['Chapter 1', ...]
@@ -653,6 +662,7 @@ const CreateTestPage = () => {
                                                 type="text"
                                                 value={testConfig.hexCode}
                                                 onChange={(e) => handleConfigChange('hexCode', e.target.value.toUpperCase())}
+                                                maxLength={6}
                                                 className="flex-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-600 font-mono font-bold uppercase"
                                                 placeholder="ABC123"
                                             />

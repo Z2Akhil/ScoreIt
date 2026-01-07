@@ -13,6 +13,7 @@ import PracticeAttempt from './pages/PracticeAttemptPage';
 import PracticeResult from './pages/PracticeResultPage';
 import TestAttempt from './pages/TestAttemptPage';
 import TestResult from './pages/TestResultPage';
+import SubmissionReview from './pages/SubmissionReviewPage';
 import NotFoundPage from './pages/NotFoundPage';
 import PYQSetsPage from './pages/PYQSetsPage';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -36,6 +37,7 @@ function App() {
                 <Route path="/practice-result/:practiceId" element={<ProtectedRoute><PracticeResult /></ProtectedRoute>} />
                 <Route path="/test-attempt/:testCode" element={<ProtectedRoute><TestAttempt /></ProtectedRoute>} />
                 <Route path="/test-result/:testCode" element={<ProtectedRoute><TestResult /></ProtectedRoute>} />
+                <Route path="/submission/:submissionId/review" element={<ProtectedRoute><SubmissionReview /></ProtectedRoute>} />
 
                 <Route path="/*" element={<NotFoundPage />} />
             </Routes>

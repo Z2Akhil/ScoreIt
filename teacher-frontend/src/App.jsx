@@ -6,6 +6,7 @@ import DashboardPage from './pages/DashboardPage';
 import CreateTestPage from './pages/CreateTestPage';
 import TestDetailsPage from './pages/TestDetailsPage';
 import BulkUploadPage from './pages/BulkUploadPage';
+import SubmissionReviewPage from './pages/SubmissionReviewPage';
 import { useAuth } from './context/AuthContext';
 
 
@@ -56,6 +57,14 @@ function App() {
                     }
                 />
 
+                <Route
+                    path="/submission/:submissionId/review"
+                    element={
+                        <ProtectedRoute>
+                            <SubmissionReviewPage />
+                        </ProtectedRoute>
+                    }
+                />
                 <Route
                     path="/bulk-upload"
                     element={

@@ -154,8 +154,8 @@ const TestDetailsPage = () => {
                     <button
                         onClick={() => setActiveTab('questions')}
                         className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm transition-all ${activeTab === 'questions'
-                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
-                                : 'bg-white text-slate-600 border border-slate-200 hover:border-indigo-300'
+                            ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
+                            : 'bg-white text-slate-600 border border-slate-200 hover:border-indigo-300'
                             }`}
                     >
                         <ClipboardList size={18} />
@@ -164,8 +164,8 @@ const TestDetailsPage = () => {
                     <button
                         onClick={() => setActiveTab('submissions')}
                         className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm transition-all ${activeTab === 'submissions'
-                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
-                                : 'bg-white text-slate-600 border border-slate-200 hover:border-indigo-300'
+                            ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
+                            : 'bg-white text-slate-600 border border-slate-200 hover:border-indigo-300'
                             }`}
                     >
                         <Users size={18} />
@@ -224,10 +224,10 @@ const QuestionsTab = ({ questions }) => {
                                 )}
                                 {question.difficulty && (
                                     <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${question.difficulty === 'easy'
-                                            ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
-                                            : question.difficulty === 'hard'
-                                                ? 'bg-rose-50 text-rose-600 border-rose-100'
-                                                : 'bg-amber-50 text-amber-600 border-amber-100'
+                                        ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
+                                        : question.difficulty === 'hard'
+                                            ? 'bg-rose-50 text-rose-600 border-rose-100'
+                                            : 'bg-amber-50 text-amber-600 border-amber-100'
                                         }`}>
                                         {question.difficulty}
                                     </span>
@@ -272,13 +272,13 @@ const QuestionsTab = ({ questions }) => {
                                             <div
                                                 key={optIdx}
                                                 className={`flex items-start gap-3 p-4 rounded-xl border-2 transition-all ${isCorrect
-                                                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                                                        : 'bg-slate-50 border-slate-100 text-slate-600'
+                                                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                                                    : 'bg-slate-50 border-slate-100 text-slate-600'
                                                     }`}
                                             >
                                                 <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-bold text-sm ${isCorrect
-                                                        ? 'bg-emerald-500 text-white'
-                                                        : 'bg-slate-200 text-slate-500'
+                                                    ? 'bg-emerald-500 text-white'
+                                                    : 'bg-slate-200 text-slate-500'
                                                     }`}>
                                                     {isCorrect ? <CheckCircle size={16} /> : String.fromCharCode(65 + optIdx)}
                                                 </div>
@@ -405,9 +405,12 @@ const SubmissionsTab = ({ submissions, searchTerm, setSearchTerm, test }) => {
                                         </span>
                                     </td>
                                     <td className="px-8 py-6">
-                                        <button className="p-3 text-slate-300 hover:text-indigo-600 hover:bg-white rounded-xl transition-all shadow-sm">
+                                        <Link
+                                            to={`/submission/${sub._id}/review`}
+                                            className="p-3 text-slate-300 hover:text-indigo-600 hover:bg-white rounded-xl transition-all shadow-sm inline-block"
+                                        >
                                             <ChevronRight size={18} />
-                                        </button>
+                                        </Link>
                                     </td>
                                 </tr>
                             ))

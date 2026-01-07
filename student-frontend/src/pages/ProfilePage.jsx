@@ -109,6 +109,7 @@ const ProfilePage = () => {
   // Build recent activity from real data
   const recentActivity = [
     ...testResults.slice(0, 3).map(t => ({
+      id: t._id,
       date: new Date(t.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
       activity: t.test?.title || 'Test',
       score: `${t.percentage || Math.round((t.score / (t.totalMarks || 100)) * 100)}%`,
@@ -119,6 +120,7 @@ const ProfilePage = () => {
       const total = p.questions?.length || 1;
       const accuracy = Math.round((correct / total) * 100);
       return {
+        id: p._id,
         date: new Date(p.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
         activity: `Practice: ${p.config?.subjects?.join(', ') || 'General'}`,
         score: p.status === 'completed' ? `${accuracy}%` : 'In Progress',
@@ -334,7 +336,11 @@ const ProfilePage = () => {
             <div className="card-premium border-none p-4 md:p-4 overflow-hidden">
               <div className="divide-y divide-slate-100">
                 {recentActivity.map((act, idx) => (
-                  <div key={idx} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors rounded-3xl group">
+                  <Link
+                    key={idx}
+                    to={act.type === 'Test' ? `/submission/${act.id}/review` : `/practice-result/${act.id}`}
+                    className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors rounded-3xl group"
+                  >
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 bg-white border border-slate-100 rounded-xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
                         <Award className="text-slate-400 group-hover:text-indigo-600" size={20} />
@@ -349,7 +355,7 @@ const ProfilePage = () => {
                       <span className="text-xl font-black text-slate-900">{act.score}</span>
                       <ChevronRight className="text-slate-200" size={20} />
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </div>

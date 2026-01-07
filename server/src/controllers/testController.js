@@ -12,6 +12,48 @@ export const createTest = async (req, res) => {
     } = req.body;
 
     try {
+        // Enforce 6-character hex code
+        if (!hexCode || hexCode.length !== 6) {
+            return res.status(400).json({ message: 'Test code must be exactly 6 characters' });
+        }
+
+        const normalizedCode = hexCode.toUpperCase();
+
+        // Check if there is an active (non-expired) test with this code
+        const existingTests = await Test.find({ hexCode: normalizedCode });
+
+        for (const existingTest of existingTests) {
+            const now = new Date();
+            let isExpired = false;
+
+            if (existingTest.expiryDate) {
+                let expiryDateTime = new Date(existingTest.expiryDate);
+                if (existingTest.expiryTime) {
+                    const [hours, minutes] = existingTest.expiryTime.split(':');
+                    expiryDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+                } else {
+                    expiryDateTime.setHours(23, 59, 59, 999);
+                }
+
+                if (now > expiryDateTime) {
+                    isExpired = true;
+                }
+            } else {
+                // If no expiry date, it's considered permanently active unless archived
+                if (existingTest.status !== 'archived') {
+                    isExpired = false;
+                } else {
+                    isExpired = true;
+                }
+            }
+
+            if (!isExpired) {
+                return res.status(400).json({
+                    message: `A live test already exists with code ${normalizedCode}. Please use a different code or wait for it to expire.`
+                });
+            }
+        }
+
         const calculatedTotalMarks = totalMarks || (questions && questions.length > 0
             ? questions.reduce((sum, q) => sum + (q.marks || 0), 0)
             : 0);
@@ -19,7 +61,7 @@ export const createTest = async (req, res) => {
         const test = await Test.create({
             title,
             teacher: req.user._id,
-            hexCode,
+            hexCode: normalizedCode,
             duration,
             totalMarks: calculatedTotalMarks,
             examType,
@@ -84,33 +126,42 @@ export const getTeacherTests = async (req, res) => {
 // @access  Private (Student)
 export const getTestByCode = async (req, res) => {
     try {
-        const test = await Test.findOne({ hexCode: req.params.code.toUpperCase() });
+        const tests = await Test.find({ hexCode: req.params.code.toUpperCase() }).sort({ createdAt: -1 });
 
-        if (!test) {
+        if (!tests || tests.length === 0) {
             return res.status(404).json({ message: 'Test not found' });
         }
 
-        // Check for expiry
-        if (test.expiryDate) {
-            const now = new Date();
-            let expiryDateTime = new Date(test.expiryDate);
+        // Find the most recent active (non-expired) test
+        let activeTest = null;
+        const now = new Date();
 
-            if (test.expiryTime) {
-                const [hours, minutes] = test.expiryTime.split(':');
-                expiryDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
-            } else {
-                // If only date is provided, set to end of day
-                expiryDateTime.setHours(23, 59, 59, 999);
+        for (const test of tests) {
+            let isExpired = false;
+            if (test.expiryDate) {
+                let expiryDateTime = new Date(test.expiryDate);
+                if (test.expiryTime) {
+                    const [hours, minutes] = test.expiryTime.split(':');
+                    expiryDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+                } else {
+                    expiryDateTime.setHours(23, 59, 59, 999);
+                }
+                if (now > expiryDateTime) isExpired = true;
             }
 
-            if (now > expiryDateTime) {
-                return res.status(400).json({ message: 'Test has expired' });
+            if (!isExpired && test.status !== 'archived') {
+                activeTest = test;
+                break;
             }
         }
 
-        const questions = await Question.find({ test: test._id }).select('-correctAnswer'); // Hide answers from students
+        if (!activeTest) {
+            return res.status(400).json({ message: 'This test code has expired or is no longer active' });
+        }
 
-        res.json({ test, questions });
+        const questions = await Question.find({ test: activeTest._id }).select('-correctAnswer'); // Hide answers from students
+
+        res.json({ test: activeTest, questions });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

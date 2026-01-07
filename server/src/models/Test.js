@@ -18,7 +18,6 @@ const testSchema = new mongoose.Schema({
     hexCode: {
         type: String,
         required: true,
-        unique: true,
         trim: true,
         uppercase: true
     },

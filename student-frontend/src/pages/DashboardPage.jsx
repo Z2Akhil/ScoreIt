@@ -285,7 +285,7 @@ const DashboardPage = () => {
                   </div>
                 ) : (
                   recentActivity.map((test) => (
-                    <div key={test.id} className="group cursor-pointer">
+                    <Link to={test.type === 'Teacher Test' ? `/submission/${test.id}/review` : `/practice-result/${test.id}`} key={test.id} className="group block">
                       <div className="flex items-start gap-4">
                         <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors shrink-0">
                           {test.icon}
@@ -310,7 +310,7 @@ const DashboardPage = () => {
                           </div>
                         </div>
                       </div>
-                    </div>
+                    </Link>
                   ))
                 )}
               </div>

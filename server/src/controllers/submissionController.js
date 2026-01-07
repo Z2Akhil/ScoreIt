@@ -187,8 +187,11 @@ export const getSubmissionById = async (req, res) => {
             return res.status(404).json({ message: 'Submission not found' });
         }
 
-        // Verify student owns this submission
-        if (submission.student.toString() !== req.user._id.toString()) {
+        // Verify student owns this submission OR user is the teacher of this test
+        const isStudent = submission.student.toString() === req.user._id.toString();
+        const isTeacher = req.user.role === 'teacher' && submission.test.teacher.toString() === req.user._id.toString();
+
+        if (!isStudent && !isTeacher) {
             return res.status(403).json({ message: 'Not authorized to view this submission' });
         }
 

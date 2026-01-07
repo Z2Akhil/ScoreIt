@@ -201,7 +201,7 @@ const TestResultPage = () => {
               <BookOpen size={48} className="text-slate-200 mx-auto mb-4" />
               <h3 className="text-xl font-black text-slate-900 mb-2">Detailed Review Available</h3>
               <p className="text-slate-500 mb-8">Check every question, your selected answer, and the correct solution.</p>
-              <Link to={`/test-review/${testCode}`} className="btn-primary px-8 py-3">View Detailed Solutions</Link>
+              <Link to={`/submission/${submissionId}/review`} className="btn-primary px-8 py-3">View Detailed Solutions</Link>
             </div>
           </div>
         </div>
