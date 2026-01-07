@@ -23,7 +23,11 @@ import {
     Atom,
     FlaskConical,
     Calculator,
-    Dna
+    Dna,
+    Loader2,
+    CheckCircle2,
+    AlertCircle,
+    Info
 } from 'lucide-react';
 import QuestionCard from '../components/QuestionCard';
 import QuestionEditor from '../components/QuestionEditor';
@@ -40,6 +44,7 @@ const CreateTestPage = () => {
     const [preview, setPreview] = useState(false);
     const [isPublishing, setIsPublishing] = useState(false);
     const [expandedSubject, setExpandedSubject] = useState(null);
+    const [codeStatus, setCodeStatus] = useState({ validating: false, valid: false, message: '' });
 
     const [testConfig, setTestConfig] = useState({
         examType: 'jee',
@@ -63,15 +68,39 @@ const CreateTestPage = () => {
         ? getSubjectsForExam('boards', testConfig.classLevel)
         : getSubjectsForExam(testConfig.examType);
 
-    // Reset subjects and chapters when exam type changes
     useEffect(() => {
         setTestConfig(prev => ({
             ...prev,
             subjects: [],
             chapters: {}
         }));
-        setExpandedSubject(null);
     }, [testConfig.examType, testConfig.classLevel]);
+    useEffect(() => {
+        const checkCode = async () => {
+            if (testConfig.hexCode.length === 6) {
+                setCodeStatus({ validating: true, valid: false, message: 'Checking availability...' });
+                try {
+                    const { data } = await api.get(`/tests/check-code/${testConfig.hexCode}`);
+                    setCodeStatus({
+                        validating: false,
+                        valid: data.available,
+                        message: data.message
+                    });
+                } catch (err) {
+                    setCodeStatus({
+                        validating: false,
+                        valid: false,
+                        message: err.response?.data?.message || 'Error checking code'
+                    });
+                }
+            } else {
+                setCodeStatus({ validating: false, valid: false, message: '' });
+            }
+        };
+
+        const timeoutId = setTimeout(checkCode, 500); // Debounce
+        return () => clearTimeout(timeoutId);
+    }, [testConfig.hexCode]);
 
     const examTypes = [
         { value: 'boards', label: 'Boards', icon: BookOpen, color: 'indigo' },
@@ -673,6 +702,25 @@ const CreateTestPage = () => {
                                                 <Hash size={18} />
                                             </button>
                                         </div>
+                                        {testConfig.hexCode.length === 6 && (
+                                            <div className={`mt-2 flex items-center gap-2 text-[11px] font-bold ${codeStatus.validating ? 'text-slate-400' :
+                                                codeStatus.valid ? 'text-emerald-600' : 'text-rose-600'
+                                                }`}>
+                                                {codeStatus.validating ? (
+                                                    <Loader2 size={12} className="animate-spin" />
+                                                ) : codeStatus.valid ? (
+                                                    <CheckCircle2 size={12} />
+                                                ) : (
+                                                    <AlertCircle size={12} />
+                                                )}
+                                                {codeStatus.message}
+                                            </div>
+                                        )}
+                                        {testConfig.hexCode.length > 0 && testConfig.hexCode.length < 6 && (
+                                            <p className="mt-2 text-[11px] font-bold text-amber-600 flex items-center gap-2">
+                                                <Info size={12} /> Code must be 6 characters
+                                            </p>
+                                        )}
                                     </div>
 
                                     <div>
@@ -701,7 +749,7 @@ const CreateTestPage = () => {
 
                                     <button
                                         onClick={mode === 'ai' ? handleGenerateTest : handleStartManual}
-                                        disabled={isGenerating}
+                                        disabled={isGenerating || (testConfig.hexCode.length === 6 && !codeStatus.valid) || testConfig.hexCode.length !== 6}
                                         className="w-full mt-6 py-4 bg-indigo-600 text-white rounded-2xl font-black shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         {mode === 'ai' ? (
@@ -777,7 +825,7 @@ const CreateTestPage = () => {
                         </button>
                         <button
                             onClick={handlePublish}
-                            disabled={isPublishing}
+                            disabled={isPublishing || (testConfig.hexCode.length === 6 && !codeStatus.valid) || testConfig.hexCode.length !== 6}
                             className="flex items-center gap-2 px-8 py-3 bg-indigo-600 text-white rounded-2xl font-bold shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition-all disabled:opacity-50"
                         >
                             <Save size={18} />

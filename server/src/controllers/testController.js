@@ -313,3 +313,54 @@ export const getTeacherAnalytics = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
+// @desc    Check if a test code is available (not used by a live test)
+// @route   GET /api/tests/check-code/:code
+// @access  Private (Teacher)
+export const checkCodeAvailability = async (req, res) => {
+    try {
+        const code = req.params.code.toUpperCase();
+
+        if (code.length !== 6) {
+            return res.status(400).json({ available: false, message: 'Test code must be exactly 6 characters' });
+        }
+
+        const existingTests = await Test.find({ hexCode: code });
+        const now = new Date();
+        let isAvailable = true;
+        let activeTestTitle = '';
+
+        for (const test of existingTests) {
+            let isExpired = false;
+            if (test.expiryDate) {
+                let expiryDateTime = new Date(test.expiryDate);
+                if (test.expiryTime) {
+                    const [hours, minutes] = test.expiryTime.split(':');
+                    expiryDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+                } else {
+                    expiryDateTime.setHours(23, 59, 59, 999);
+                }
+                if (now > expiryDateTime) isExpired = true;
+            } else {
+                if (test.status !== 'archived') isExpired = false;
+                else isExpired = true;
+            }
+
+            if (!isExpired) {
+                isAvailable = false;
+                activeTestTitle = test.title;
+                break;
+            }
+        }
+
+        if (isAvailable) {
+            res.json({ available: true, message: 'Code is available' });
+        } else {
+            res.json({
+                available: false,
+                message: `Code is currently in use by a live test: "${activeTestTitle}"`
+            });
+        }
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};

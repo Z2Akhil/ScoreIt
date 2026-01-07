@@ -6,7 +6,8 @@ import {
     getTestDetails,
     updateTest,
     deleteTest,
-    getTeacherAnalytics
+    getTeacherAnalytics,
+    checkCodeAvailability
 } from '../controllers/testController.js';
 import { protect, authorize } from '../middleware/auth.js';
 
@@ -17,6 +18,7 @@ router.route('/')
 
 router.get('/teacher', protect, authorize('teacher'), getTeacherTests);
 router.get('/analytics', protect, authorize('teacher'), getTeacherAnalytics);
+router.get('/check-code/:code', protect, authorize('teacher'), checkCodeAvailability);
 router.get('/code/:code', protect, getTestByCode);
 
 router.route('/:id')
